@@ -1,0 +1,1020 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usepackage{float}
+\usepackage{geometry}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage[
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue,
+    citecolor=black,
+    hidelinks
+]{hyperref}
+\usepackage{textcomp}
+
+\geometry{margin=2.5cm, headheight=15pt}
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Analyse Module Capteur de Son}
+\lhead{Étude GTR3}
+\rfoot{Page \thepage}
+
+\title{\textbf{Analyse Technique Complète\\Module de Capteur de Son}}
+\author{Département Génie des Télécommunications et Réseaux}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\newpage
+
+\tableofcontents
+\newpage
+
+\section{Introduction Générale}
+
+Les capteurs de son, également appelés capteurs acoustiques ou modules microphones, jouent un rôle fondamental dans le monde moderne de l'automatisation, de la surveillance et de l'interaction homme-machine. Ces dispositifs électroniques permettent de convertir les ondes sonores (énergie mécanique) en signaux électriques exploitables par des systèmes numériques.
+
+Dans un contexte où la sécurité, la domotique, l'Internet des Objets (IoT) et les systèmes embarqués prennent une ampleur considérable, les capteurs de son constituent une interface essentielle entre l'environnement acoustique et les systèmes de traitement intelligent. Ils permettent la détection de sons spécifiques, la mesure d'intensité sonore, la reconnaissance vocale et l'activation de systèmes automatisés.
+
+\subsection{Problématique}
+
+La problématique centrale réside dans la capacité à détecter, mesurer et analyser les signaux acoustiques de manière fiable et efficace pour des applications variées telles que:
+\begin{itemize}
+    \item La détection de bruits anormaux dans les environnements industriels
+    \item L'activation vocale de systèmes intelligents
+    \item La surveillance sonore pour la sécurité
+    \item La mesure de pollution sonore
+    \item L'automatisation domotique basée sur le son
+\end{itemize}
+
+\section{Introduction sur l'Étude}
+
+\subsection{Contexte Technologique}
+
+Les capteurs de son ont évolué depuis les premiers microphones à charbon du XIXe siècle vers des technologies sophistiquées incluant les microphones à électret, les MEMS (Micro-Electro-Mechanical Systems) et les capteurs piézoélectriques. Les modules modernes comme le KY-037, LM393 ou MAX4466 intègrent non seulement le capteur acoustique mais aussi des circuits de conditionnement de signal, d'amplification et de traitement.
+
+\subsection{Objectifs de l'Étude}
+
+Cette étude vise à:
+\begin{enumerate}
+    \item \textbf{Comprendre le fonctionnement} des capteurs de son et leurs principes physiques
+    \item \textbf{Analyser les performances techniques} (sensibilité, gamme de fréquences, rapport signal/bruit)
+    \item \textbf{Modéliser le système} à travers des schémas fonctionnels et structurels
+    \item \textbf{Simuler le comportement} dans des environnements de développement
+    \item \textbf{Évaluer l'impact environnemental} et la contribution aux objectifs de développement durable
+\end{enumerate}
+
+\subsection{Fondements Théoriques}
+
+Les capteurs de son reposent sur plusieurs principes physiques fondamentaux:
+
+\subsubsection{Propagation des Ondes Sonores}
+
+Le son est une onde mécanique longitudinale qui se propage dans un milieu élastique (air, eau, solide). La vitesse de propagation dans l'air est d'environ 340 m/s à 20°C. L'onde sonore est caractérisée par:
+\begin{itemize}
+    \item \textbf{Fréquence (f)}: nombre d'oscillations par seconde, mesurée en Hertz (Hz)
+    \item \textbf{Amplitude}: intensité de la pression acoustique, liée au volume sonore
+    \item \textbf{Longueur d'onde ($\lambda$)}: $\lambda = \frac{v}{f}$ où v est la vitesse du son
+\end{itemize}
+
+\subsubsection{Niveau de Pression Acoustique (SPL)}
+
+Le niveau de pression acoustique est exprimé en décibels (dB):
+\begin{equation}
+    L_p = 20 \log_{10}\left(\frac{P}{P_0}\right)
+\end{equation}
+où $P$ est la pression acoustique mesurée et $P_0 = 20\mu Pa$ est la pression de référence.
+
+\subsubsection{Transduction Électroacoustique}
+
+La transduction est le processus de conversion de l'énergie acoustique en énergie électrique. Les principaux mécanismes utilisés sont:
+\begin{itemize}
+    \item \textbf{Piézoélectrique}: déformation mécanique générant une charge électrique
+    \item \textbf{Électret}: variation de capacité due aux variations de pression
+    \item \textbf{Électromagnétique}: mouvement d'une bobine dans un champ magnétique
+\end{itemize}
+
+\section{Définition et Principe de Fonctionnement}
+
+\subsection{Définition}
+
+Un module de capteur de son est un dispositif électronique intégré comprenant:
+\begin{itemize}
+    \item Un \textbf{transducteur acoustique} (microphone) convertissant les ondes sonores en signaux électriques
+    \item Un \textbf{amplificateur} augmentant le niveau du signal
+    \item Un \textbf{circuit de conditionnement} filtrant et normalisant le signal
+    \item Des \textbf{sorties analogiques et/ou numériques} pour l'interface avec des microcontrôleurs
+\end{itemize}
+
+\subsection{Principe de Fonctionnement Détaillé}
+
+\subsubsection{Étape 1: Captation Acoustique}
+
+Les ondes sonores créent des variations de pression atmosphérique qui agissent sur une membrane sensible (diaphragme) du microphone. Cette membrane vibre à la fréquence du son incident.
+
+\subsubsection{Étape 2: Transduction}
+
+Dans un microphone à électret (le plus courant dans les modules de capteurs):
+\begin{enumerate}
+    \item Le diaphragme forme une des plaques d'un condensateur
+    \item Les vibrations modifient la distance entre les plaques
+    \item La variation de capacité génère une variation de charge électrique
+    \item Cette variation produit un signal électrique proportionnel à la pression acoustique
+\end{enumerate}
+
+\subsubsection{Étape 3: Amplification}
+
+Le signal électrique généré par le microphone est de très faible amplitude (quelques millivolts). Un amplificateur opérationnel (typiquement LM358 ou LM393) amplifie le signal selon un gain réglable:
+\begin{equation}
+    V_{out} = A \cdot V_{in}
+\end{equation}
+où $A$ est le gain d'amplification (réglable via potentiomètre).
+
+\subsubsection{Étape 4: Comparaison et Sortie Numérique}
+
+Un comparateur compare le signal amplifié à un seuil de référence:
+\begin{itemize}
+    \item Si $V_{signal} > V_{seuil}$: sortie numérique = HIGH (présence de son)
+    \item Si $V_{signal} < V_{seuil}$: sortie numérique = LOW (absence de son)
+\end{itemize}
+
+\subsection{Fiche Technique Typique (Module KY-037)}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|l|}
+        \hline
+        \textbf{Paramètre}            & \textbf{Valeur}                  \\
+        \hline
+        Tension d'alimentation        & 3.3V - 5V DC                     \\
+        Courant de fonctionnement     & 4-5 mA                           \\
+        Type de microphone            & Électret                         \\
+        Sensibilité                   & -48 dB ± 2 dB                    \\
+        Gamme de fréquences           & 100 Hz - 10 kHz                  \\
+        Impédance de sortie           & 1 k$\Omega$                      \\
+        Sorties                       & Analogique (A0) + Numérique (D0) \\
+        Seuil réglable                & Via potentiomètre                \\
+        Dimensions                    & 32 mm × 17 mm                    \\
+        Température de fonctionnement & -40°C à +85°C                    \\
+        \hline
+    \end{tabular}
+    \caption{Caractéristiques techniques du module KY-037}
+\end{table}
+
+\subsection{Schéma Fonctionnel}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[node distance=3cm, auto]
+        % Styles
+        \tikzstyle{block} = [rectangle, draw, fill=blue!20, line width=0.8pt,
+        text width=5em, text centered, rounded corners, minimum height=3em,
+        inner sep=3pt]
+        \tikzstyle{line} = [draw, ->, >=stealth, line width=1pt]
+
+        % Nodes
+        \node [block] (mic) {Microphone\\Électret};
+        \node [block, right of=mic, node distance=3.5cm] (amp) {Amplifi-\\cateur\\LM393};
+        \node [block, right of=amp, node distance=3.5cm] (comp) {Compa-\\rateur};
+        \node [block, below of=amp, node distance=2.5cm] (analog) {Sortie\\Analogique};
+        \node [block, right of=comp, node distance=3.5cm] (digital) {Sortie\\Numérique};
+
+        % Connections
+        \path [line] (mic) -- node[above] {mV} (amp);
+        \path [line] (amp) -- node[above] {V} (comp);
+        \path [line] (amp) -- (analog);
+        \path [line] (comp) -- node[above] {0/1} (digital);
+    \end{tikzpicture}
+    \caption{Schéma fonctionnel du module capteur de son}
+\end{figure}
+
+\section{Analyse Fonctionnelle}
+
+\subsection{Décomposition en Sous-composants}
+
+Le module de capteur de son peut être décomposé en quatre sous-systèmes principaux:
+
+\subsubsection{1. Capteur Acoustique (Microphone)}
+
+\textbf{Rôle}: Convertir l'énergie acoustique en signal électrique\\
+\textbf{Entrée}: Ondes sonores (pression acoustique variable)\\
+\textbf{Sortie}: Signal électrique analogique (tension proportionnelle)\\
+\textbf{Principe}: Transduction électret ou piézoélectrique
+
+\subsubsection{2. Circuit d'Amplification}
+
+\textbf{Rôle}: Amplifier le signal faible du microphone\\
+\textbf{Entrée}: Signal électrique de faible amplitude (1-10 mV)\\
+\textbf{Sortie}: Signal amplifié (0-5V)\\
+\textbf{Composants}: Amplificateur opérationnel (LM358/LM393), résistances, condensateurs\\
+\textbf{Gain}: Réglable via potentiomètre (typiquement 20-200)
+
+\subsubsection{3. Circuit de Comparaison}
+
+\textbf{Rôle}: Générer un signal logique en comparant le signal au seuil\\
+\textbf{Entrée}: Signal analogique amplifié + tension de référence\\
+\textbf{Sortie}: Signal numérique (0V ou 5V)\\
+\textbf{Fonction}:
+\begin{equation}
+    OUT = \begin{cases}
+        HIGH & \text{si } V_{signal} > V_{ref}    \\
+        LOW  & \text{si } V_{signal} \leq V_{ref}
+    \end{cases}
+\end{equation}
+
+\subsubsection{4. Circuit d'Alimentation et de Régulation}
+
+\textbf{Rôle}: Fournir une alimentation stable\\
+\textbf{Entrée}: 3.3V - 5V DC\\
+\textbf{Sortie}: Tensions régulées pour les circuits internes\\
+\textbf{Protection}: Condensateurs de filtrage, résistances de limitation
+
+\subsection{Diagramme Fonctionnel Détaillé}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[node distance=2.5cm, auto]
+        \tikzstyle{block} = [rectangle, draw, fill=cyan!20, line width=0.8pt,
+        text width=4em, text centered, minimum height=2.5em,
+        rounded corners, inner sep=3pt]
+        \tikzstyle{input} = [coordinate]
+        \tikzstyle{output} = [coordinate]
+
+        % Input
+        \node [input] (input) {};
+        \node [block, right of=input, node distance=1.5cm] (mic) {Micro};
+        \node [block, right of=mic, node distance=2.8cm] (preamp) {Pré-amp};
+        \node [block, right of=preamp, node distance=2.8cm] (filter) {Filtre};
+        \node [block, right of=filter, node distance=2.8cm] (amp2) {Amp\\Final};
+        \node [block, below of=amp2, node distance=2.3cm] (comp) {Compa-\\rateur};
+        \node [output, right of=amp2, node distance=2.2cm] (analog) {};
+        \node [output, right of=comp, node distance=2.2cm] (digital) {};
+        \node [block, below of=filter, node distance=2.3cm] (pot) {Potentio-\\mètre};
+
+        % Connections
+        \draw [->, line width=1pt] (input) -- node[above, font=\small] {Son} (mic);
+        \draw [->, line width=1pt] (mic) -- node[above, font=\small] {mV} (preamp);
+        \draw [->, line width=1pt] (preamp) -- (filter);
+        \draw [->, line width=1pt] (filter) -- (amp2);
+        \draw [->, line width=1pt] (amp2) -- node[above, font=\small] {A0} (analog);
+        \draw [->, line width=1pt] (amp2) -- (comp);
+        \draw [->, line width=1pt] (comp) -- node[above, font=\small] {D0} (digital);
+        \draw [->, line width=1pt] (pot) -- (comp);
+        \draw [->, line width=1pt] (pot) -- (amp2);
+    \end{tikzpicture}
+    \caption{Diagramme fonctionnel détaillé}
+\end{figure}\subsection{Matrice Fonctionnelle}
+
+\begin{table}[H]
+    \centering
+    \small
+    \begin{tabular}{|l|p{3cm}|p{3cm}|p{4cm}|}
+        \hline
+        \textbf{Fonction} & \textbf{Entrée} & \textbf{Sortie}   & \textbf{Paramètres critiques} \\
+        \hline
+        Captation         & Onde acoustique & Signal électrique & Sensibilité, bande passante   \\
+        \hline
+        Amplification     & Signal faible   & Signal amplifié   & Gain, bruit, saturation       \\
+        \hline
+        Filtrage          & Signal brut     & Signal filtré     & Fréquence de coupure          \\
+        \hline
+        Comparaison       & Signal + seuil  & État logique      & Hystérésis, temps de réponse  \\
+        \hline
+    \end{tabular}
+    \caption{Matrice fonctionnelle du système}
+\end{table}
+
+\section{Arborescence du Système}
+
+\subsection{Hiérarchie Structurelle}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+            level 1/.style={sibling distance=4.5cm, level distance=2cm},
+            level 2/.style={sibling distance=2.5cm, level distance=2cm},
+            every node/.style={rectangle, draw, align=center, fill=green!20,
+                    line width=0.8pt, rounded corners=2pt,
+                    minimum width=2cm, minimum height=1cm,
+                    inner sep=4pt, font=\small}
+        ]
+
+        \node {Module\\Capteur de Son}
+        child { node {Sous système\\Captation}
+                child { node {Microphone} }
+                child { node {Membrane} }
+            }
+        child { node {Bloc\\Fonctions}
+                child { node {Sous-système\\Traitement}
+                        child { node {Amplificateur} }
+                        child { node {Filtre} }
+                        child { node {Comparateur} }
+                    }
+            }
+        child { node {Sous-système\\Interface}
+                child { node {Sortie\\Analogique} }
+                child { node {Sortie\\Numérique} }
+            }
+        child {node {Bloc\\Alimentation}
+                child { node {Sous-système\\Alimentation}
+                        child { node {Régulation} }
+                        child { node {Protection} }
+                    }
+            };
+
+    \end{tikzpicture}
+    \caption{Arborescence hiérarchique du système}
+\end{figure}\subsection{Description des Nœuds}
+
+\subsubsection{Niveau 1: Module Capteur de Son}
+Système complet intégrant tous les composants nécessaires à la détection et au traitement du signal acoustique.
+
+\subsubsection{Niveau 2: Sous-systèmes}
+
+\textbf{Sous-système Captation}:
+\begin{itemize}
+    \item Assure la conversion acoustique-électrique
+    \item Détermine la sensibilité et la bande passante
+\end{itemize}
+
+\textbf{Sous-système Traitement}:
+\begin{itemize}
+    \item Conditionne le signal pour exploitation
+    \item Réalise l'amplification, le filtrage et la décision
+\end{itemize}
+
+\textbf{Sous-système Interface}:
+\begin{itemize}
+    \item Fournit les signaux exploitables
+    \item Assure la compatibilité avec microcontrôleurs
+\end{itemize}
+
+\textbf{Sous-système Alimentation}:
+\begin{itemize}
+    \item Garantit une alimentation stable
+    \item Protège contre les surtensions
+\end{itemize}
+
+\section{Métabolisme (Flux de Fonctionnement)}
+
+\subsection{Processus Séquentiel}
+
+Le fonctionnement du capteur de son suit un processus séquentiel précis:
+
+\begin{enumerate}
+    \item \textbf{Émission sonore}: Une source émet des ondes acoustiques
+    \item \textbf{Propagation}: Les ondes se propagent dans l'air
+    \item \textbf{Réception}: La membrane du microphone vibre
+    \item \textbf{Transduction}: Conversion en signal électrique
+    \item \textbf{Pré-amplification}: Premier étage d'amplification
+    \item \textbf{Filtrage}: Élimination des fréquences parasites
+    \item \textbf{Amplification finale}: Ajustement du niveau de signal
+    \item \textbf{Double sortie}:
+          \begin{itemize}
+              \item Sortie analogique: Signal proportionnel au niveau sonore
+              \item Sortie numérique: État logique basé sur le seuil
+          \end{itemize}
+    \item \textbf{Acquisition}: Lecture par le microcontrôleur
+    \item \textbf{Traitement}: Analyse et décision logicielle
+\end{enumerate}
+
+\subsection{Diagramme de Séquence}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[node distance=1.2cm]
+        \tikzstyle{process} = [rectangle, minimum width=3cm, minimum height=1cm,
+        text centered, draw=black, fill=orange!30]
+        \tikzstyle{arrow} = [thick,->,>=stealth]
+
+        \node (p1) [process] {Émission Sonore};
+        \node (p2) [process, below of=p1] {Vibration Membrane};
+        \node (p3) [process, below of=p2] {Transduction};
+        \node (p4) [process, below of=p3] {Amplification};
+        \node (p5) [process, below of=p4] {Filtrage};
+        \node (p6) [process, below of=p5] {Comparaison};
+        \node (p7) [process, below of=p6] {Sorties A0/D0};
+        \node (p8) [process, below of=p7] {Acquisition MCU};
+
+        \draw [arrow] (p1) -- (p2);
+        \draw [arrow] (p2) -- (p3);
+        \draw [arrow] (p3) -- (p4);
+        \draw [arrow] (p4) -- (p5);
+        \draw [arrow] (p5) -- (p6);
+        \draw [arrow] (p6) -- (p7);
+        \draw [arrow] (p7) -- (p8);
+    \end{tikzpicture}
+    \caption{Flux séquentiel du traitement du signal}
+\end{figure}
+
+\subsection{Flux Énergétiques et Informationnels}
+
+\subsubsection{Flux d'Énergie}
+
+\begin{itemize}
+    \item \textbf{Énergie acoustique}: 10$^{-12}$ à 10$^{-2}$ W/m² (selon SPL)
+    \item \textbf{Énergie électrique microphone}: 10$^{-9}$ à 10$^{-6}$ W
+    \item \textbf{Énergie électrique module}: 20-25 mW (5V × 4-5mA)
+    \item \textbf{Rendement transduction}: environ 0.5-2\%
+\end{itemize}
+
+\subsubsection{Flux d'Information}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|l|l|}
+        \hline
+        \textbf{Étape}         & \textbf{Type de signal} & \textbf{Amplitude typique} \\
+        \hline
+        Microphone             & Tension analogique      & 1-10 mV                    \\
+        Après amplification    & Tension analogique      & 0-5 V                      \\
+        Sortie analogique (A0) & 10 bits ADC             & 0-1023 (digital)           \\
+        Sortie numérique (D0)  & Logique binaire         & 0 ou 5V                    \\
+        \hline
+    \end{tabular}
+    \caption{Flux d'information à travers le système}
+\end{table}
+
+\subsection{Contribution des Modules}
+
+\begin{itemize}
+    \item \textbf{Microphone}: Interface physique avec l'environnement acoustique
+    \item \textbf{Amplificateur}: Mise en forme du signal pour exploitation
+    \item \textbf{Comparateur}: Extraction d'information binaire (détection)
+    \item \textbf{Sorties multiples}: Flexibilité d'utilisation (mesure ou détection)
+\end{itemize}
+
+\section{Simulation}
+
+\subsection{Logiciels de Simulation Adaptés}
+
+Plusieurs environnements permettent de simuler le comportement d'un capteur de son:
+
+\subsubsection{Proteus ISIS}
+
+\textbf{Avantages}:
+\begin{itemize}
+    \item Simulation complète du circuit électronique
+    \item Bibliothèque de composants audio
+    \item Couplage avec code Arduino
+    \item Visualisation oscilloscope et analyseur de spectre
+\end{itemize}
+
+\textbf{Composants utilisés}:
+\begin{itemize}
+    \item Source de signal audio (générateur de fonctions)
+    \item LM358 ou LM393 (amplificateur opérationnel)
+    \item Résistances, condensateurs pour le filtrage
+    \item LED pour visualisation de la sortie numérique
+    \item Arduino pour le traitement numérique
+\end{itemize}
+
+\subsubsection{Tinkercad Circuits}
+
+\textbf{Avantages}:
+\begin{itemize}
+    \item Plateforme en ligne accessible
+    \item Interface intuitive
+    \item Simulation Arduino intégrée
+\end{itemize}
+
+\subsubsection{MATLAB/Simulink}
+
+\textbf{Avantages}:
+\begin{itemize}
+    \item Analyse fréquentielle avancée
+    \item Simulation de filtres
+    \item Traitement du signal numérique
+\end{itemize}
+
+\subsection{Configuration de la Simulation}
+
+\subsubsection{Paramètres du Générateur de Signal}
+
+\begin{itemize}
+    \item \textbf{Type}: Onde sinusoïdale (pour test pur) ou signal audio
+    \item \textbf{Fréquence}: 100 Hz - 10 kHz (bande passante du capteur)
+    \item \textbf{Amplitude}: 10 mVpp - 100 mVpp (simulation microphone)
+    \item \textbf{Offset DC}: 0V
+\end{itemize}
+
+\subsubsection{Configuration de l'Amplificateur}
+
+\begin{itemize}
+    \item \textbf{Gain}: $A_v = 1 + \frac{R_2}{R_1}$ (typiquement 50-100)
+    \item \textbf{Alimentation}: ±5V ou 0-10V (selon configuration)
+    \item \textbf{Résistance de polarisation}: 10-47 k$\Omega$
+    \item \textbf{Condensateurs de couplage}: 10-100 $\mu$F
+\end{itemize}
+
+\subsubsection{Configuration du Comparateur}
+
+\begin{itemize}
+    \item \textbf{Tension de référence}: 2.5V (milieu de la plage 0-5V)
+    \item \textbf{Hystérésis}: 100-200 mV (éviter les oscillations)
+    \item \textbf{Résistance pull-up}: 10 k$\Omega$ sur la sortie
+\end{itemize}
+
+\subsection{Résultats Attendus}
+
+\subsubsection{Sortie Analogique}
+
+\begin{itemize}
+    \item \textbf{Signal}: Reproduction amplifiée du signal d'entrée
+    \item \textbf{Plage}: 0-5V proportionnel à l'intensité sonore
+    \item \textbf{Bande passante}: 100 Hz - 10 kHz (-3dB)
+    \item \textbf{Temps de réponse}: < 1 ms
+\end{itemize}
+
+\subsubsection{Sortie Numérique}
+
+\begin{itemize}
+    \item \textbf{État LOW}: En l'absence de son ou son < seuil
+    \item \textbf{État HIGH}: Lorsque le son dépasse le seuil
+    \item \textbf{Temps de commutation}: < 10 µs
+\end{itemize}
+
+\subsection{Code de Test Arduino}
+
+\begin{lstlisting}[language=C++, caption=Code Arduino pour test du capteur de son, basicstyle=\small\ttfamily, breaklines=true, frame=single, backgroundcolor=\color{gray!10}]
+// Capteur de son - Code de test
+const int pinAnalogique = A0;  // Sortie analogique
+const int pinNumerique = 2;     // Sortie numerique
+const int pinLED = 13;          // LED indicateur
+
+int valeurAnalogique = 0;
+int valeurNumerique = 0;
+int seuilDetection = 512;       // Seuil software (0-1023)
+
+void setup() {
+    Serial.begin(9600);
+    pinMode(pinNumerique, INPUT);
+    pinMode(pinLED, OUTPUT);
+    
+    Serial.println("=== Capteur de Son ===");
+    Serial.println("Initialisation...");
+}
+
+void loop() {
+    // Lecture de la sortie analogique
+    valeurAnalogique = analogRead(pinAnalogique);
+    
+    // Lecture de la sortie numerique
+    valeurNumerique = digitalRead(pinNumerique);
+    
+    // Conversion en decibels (approximation)
+    float tension = valeurAnalogique * (5.0 / 1023.0);
+    float db = 20 * log10(tension / 0.001); // Reference 1mV
+    
+    // Affichage des donnees
+    Serial.print("Analogique: ");
+    Serial.print(valeurAnalogique);
+    Serial.print(" | Tension: ");
+    Serial.print(tension, 3);
+    Serial.print("V | dB: ");
+    Serial.print(db, 1);
+    Serial.print(" | Numerique: ");
+    Serial.println(valeurNumerique ? "DETECTE" : "SILENCE");
+    
+    // Detection par seuil software
+    if (valeurAnalogique > seuilDetection || valeurNumerique == HIGH) {
+        digitalWrite(pinLED, HIGH);
+        Serial.println(">>> SON DETECTE <<<");
+    } else {
+        digitalWrite(pinLED, LOW);
+    }
+    
+    delay(100);  // Lecture toutes les 100ms
+}
+\end{lstlisting}
+
+\subsection{Analyse Spectrale (Optionnel)}
+
+Pour une analyse avancée, on peut implémenter une FFT (Fast Fourier Transform):
+
+\begin{lstlisting}[language=C++, caption=Analyse spectrale basique, basicstyle=\small\ttfamily, breaklines=true, frame=single, backgroundcolor=\color{gray!10}]
+// Necessite la bibliotheque arduinoFFT
+#include <arduinoFFT.h>
+
+#define SAMPLES 128
+#define SAMPLING_FREQ 5000
+
+double vReal[SAMPLES];
+double vImag[SAMPLES];
+arduinoFFT FFT = arduinoFFT();
+
+void analyseSpectrale() {
+    // Echantillonnage
+    for(int i = 0; i < SAMPLES; i++) {
+        vReal[i] = analogRead(A0);
+        vImag[i] = 0;
+        delayMicroseconds(1000000 / SAMPLING_FREQ);
+    }
+    
+    // Calcul FFT
+    FFT.Windowing(vReal, SAMPLES, FFT_WIN_TYP_HAMMING, FFT_FORWARD);
+    FFT.Compute(vReal, vImag, SAMPLES, FFT_FORWARD);
+    FFT.ComplexToMagnitude(vReal, vImag, SAMPLES);
+    
+    // Frequence dominante
+    double pic = FFT.MajorPeak(vReal, SAMPLES, SAMPLING_FREQ);
+    Serial.print("Frequence dominante: ");
+    Serial.print(pic);
+    Serial.println(" Hz");
+}
+\end{lstlisting}
+
+\section{Impact et Durabilité}
+
+\subsection{Contribution aux Objectifs de Développement Durable}
+
+Les capteurs de son contribuent significativement à plusieurs Objectifs de Développement Durable (ODD) des Nations Unies:
+
+\subsubsection{ODD 3: Bonne Santé et Bien-être}
+
+\textbf{Applications}:
+\begin{itemize}
+    \item \textbf{Surveillance du bruit}: Mesure de la pollution sonore dans les zones urbaines
+    \item \textbf{Protection auditive}: Systèmes d'alerte en environnement industriel bruyant
+    \item \textbf{Aide aux personnes}: Systèmes d'assistance pour personnes malentendantes
+    \item \textbf{Télémédecine}: Monitoring de la respiration et des bruits cardiaques
+\end{itemize}
+
+\textbf{Impact sanitaire}:
+L'OMS estime que plus d'un milliard de personnes sont exposées à des niveaux sonores dangereux. Les capteurs permettent de quantifier et réduire cette exposition.
+
+\subsubsection{ODD 7: Énergie Propre et d'un Coût Abordable}
+
+\textbf{Efficacité énergétique}:
+\begin{itemize}
+    \item Consommation très faible: 20-25 mW
+    \item Compatible avec systèmes alimentés par batterie ou énergie solaire
+    \item Mode veille possible avec réveil par détection sonore
+\end{itemize}
+
+\textbf{Applications}:
+\begin{itemize}
+    \item Activation vocale de systèmes pour économiser l'énergie
+    \item Détection de présence par bruit pour éclairage automatique
+\end{itemize}
+
+\subsubsection{ODD 9: Industrie, Innovation et Infrastructure}
+
+\textbf{Innovation technologique}:
+\begin{itemize}
+    \item \textbf{Maintenance prédictive}: Détection de bruits anormaux dans les machines
+    \item \textbf{Contrôle qualité}: Vérification acoustique de produits
+    \item \textbf{Automatisation industrielle}: Interface homme-machine vocale
+    \item \textbf{IoT industriel}: Capteurs connectés pour monitoring 4.0
+\end{itemize}
+
+\textbf{Exemple concret}:
+Dans l'industrie, la détection précoce de vibrations anormales par analyse acoustique peut prévenir 30-40\% des pannes mécaniques, réduisant les coûts de maintenance.
+
+\subsubsection{ODD 11: Villes et Communautés Durables}
+
+\textbf{Smart Cities}:
+\begin{itemize}
+    \item \textbf{Cartographie du bruit}: Réseau de capteurs pour créer des cartes acoustiques
+    \item \textbf{Gestion du trafic}: Détection de congestion par niveau sonore
+    \item \textbf{Sécurité publique}: Détection de sons d'urgence (alarmes, cris, bris de verre)
+    \item \textbf{Urbanisme}: Données pour planification de zones calmes
+\end{itemize}
+
+\textbf{Impact environnemental}:
+Les capteurs permettent d'identifier les sources de pollution sonore et d'adapter les politiques urbaines pour améliorer la qualité de vie.
+
+\subsubsection{ODD 12: Consommation et Production Responsables}
+
+\textbf{Durabilité}:
+\begin{itemize}
+    \item Composants robustes avec longue durée de vie (> 5 ans)
+    \item Faible impact environnemental de production
+    \item Réparable et recyclable
+    \item Permet l'optimisation de processus industriels
+\end{itemize}
+
+\subsection{Analyse du Cycle de Vie}
+
+\subsubsection{Phase de Production}
+
+\textbf{Matériaux}:
+\begin{itemize}
+    \item PCB: 2-5g de FR-4 (fibre de verre + époxy)
+    \item Composants électroniques: < 1g de silicium, cuivre, plastique
+    \item Emballage: carton recyclable
+\end{itemize}
+
+\textbf{Énergie de fabrication}: ~0.5 kWh par unité (faible pour l'électronique)
+
+\subsubsection{Phase d'Utilisation}
+
+\textbf{Consommation énergétique}:
+\begin{equation}
+    E_{annuelle} = P \times t = 0.02W \times 8760h = 175 Wh/an
+\end{equation}
+
+Sur 5 ans: ~0.9 kWh, soit l'équivalent de 0.45 kg CO$_2$ (mix électrique moyen)
+
+\subsubsection{Fin de Vie}
+
+\textbf{Recyclabilité}:
+\begin{itemize}
+    \item PCB: récupération de cuivre, or, argent
+    \item Composants électroniques: 80\% recyclables
+    \item Boîtier plastique: recyclage thermique
+\end{itemize}
+
+\subsection{Axes d'Amélioration}
+
+\subsubsection{Performance Technique}
+
+\begin{itemize}
+    \item \textbf{Sensibilité accrue}: Utilisation de MEMS haute performance
+    \item \textbf{Bande passante élargie}: Couverture de 20 Hz à 20 kHz
+    \item \textbf{Rapport signal/bruit}: Amélioration par conception différentielle
+    \item \textbf{Directivité}: Ajout de patterns directionnels pour applications spécifiques
+\end{itemize}
+
+\subsubsection{Intelligence Embarquée}
+
+\begin{itemize}
+    \item \textbf{Traitement edge}: Intégration de DSP ou microcontrôleur
+    \item \textbf{Machine Learning}: Classification de sons en temps réel
+    \item \textbf{Compression}: Réduction de la bande passante pour IoT
+    \item \textbf{Fusion de capteurs}: Combinaison avec accéléromètres, température
+\end{itemize}
+
+\subsubsection{Efficacité Énergétique}
+
+\begin{itemize}
+    \item \textbf{Mode ultra-basse consommation}: < 1 µA en veille
+    \item \textbf{Wake-on-sound}: Réveil automatique sur événement acoustique
+    \item \textbf{Energy harvesting}: Récupération d'énergie ambiante
+    \item \textbf{Gestion adaptative}: Ajustement du taux d'échantillonnage
+\end{itemize}
+
+\subsubsection{Connectivité et Intégration}
+
+\begin{itemize}
+    \item \textbf{Protocoles sans fil}: Bluetooth Low Energy, LoRaWAN, Zigbee
+    \item \textbf{Interface standardisée}: I2S, I2C, SPI pour intégration facile
+    \item \textbf{Cloud connectivity}: Streaming vers plateformes IoT
+    \item \textbf{API ouvertes}: Facilitation du développement d'applications
+\end{itemize}
+
+\subsection{Applications Futures}
+
+\subsubsection{Santé Connectée}
+
+\begin{itemize}
+    \item Stéthoscopes électroniques avec IA diagnostique
+    \item Monitoring continu de la respiration (apnée du sommeil)
+    \item Détection de chutes par analyse acoustique
+\end{itemize}
+
+\subsubsection{Environnement}
+
+\begin{itemize}
+    \item Réseaux de surveillance de la biodiversité (bioacoustique)
+    \item Détection précoce d'incendies par analyse de craquements
+    \item Monitoring de qualité de l'air (corrélation bruit-pollution)
+\end{itemize}
+
+\subsubsection{Industrie 4.0}
+
+\begin{itemize}
+    \item Jumeaux numériques avec feedback acoustique
+    \item Contrôle qualité 100\% automatisé par signature sonore
+    \item Cobots avec interaction vocale naturelle
+\end{itemize}
+
+\section{Conclusion}
+
+\subsection{Synthèse}
+
+Cette étude a permis d'analyser en profondeur le module capteur de son sous ses aspects théoriques, techniques et applicatifs. Les principaux enseignements sont:
+
+\subsubsection{Principe de Fonctionnement}
+
+Le capteur de son repose sur une chaîne de transduction acoustique-électrique-numérique, combinant:
+\begin{itemize}
+    \item La transduction électret pour la conversion primaire
+    \item L'amplification opérationnelle pour le conditionnement de signal
+    \item La comparaison pour la génération d'événements logiques
+    \item Une double sortie (analogique/numérique) offrant flexibilité d'usage
+\end{itemize}
+
+\subsubsection{Structure et Performance}
+
+L'architecture modulaire du système permet:
+\begin{itemize}
+    \item Une sensibilité ajustable via potentiomètre
+    \item Une bande passante de 100 Hz à 10 kHz couvrant les sons courants
+    \item Une consommation énergétique très faible (20-25 mW)
+    \item Une intégration simple avec microcontrôleurs (Arduino, ESP32, Raspberry Pi)
+\end{itemize}
+
+\subsubsection{Simulation et Validation}
+
+Les environnements de simulation (Proteus, Tinkercad, MATLAB) permettent:
+\begin{itemize}
+    \item La validation du design électronique avant fabrication
+    \item Le test de différents scénarios acoustiques
+    \item L'optimisation des paramètres (gain, seuil, filtrage)
+    \item Le développement et test de code embarqué
+\end{itemize}
+
+\subsection{Valeur Ajoutée Technologique}
+
+Le capteur de son présente plusieurs avantages distinctifs:
+
+\subsubsection{Polyvalence}
+
+\begin{itemize}
+    \item Applications multiples: domotique, sécurité, industrie, santé
+    \item Double sortie permettant mesure quantitative et détection qualitative
+    \item Facilité d'intégration dans systèmes embarqués
+\end{itemize}
+
+\subsubsection{Accessibilité}
+
+\begin{itemize}
+    \item Coût très faible (2-5 euros par module)
+    \item Documentation abondante et communauté active
+    \item Courbe d'apprentissage douce pour débutants
+    \item Compatibilité avec écosystème maker/DIY
+\end{itemize}
+
+\subsubsection{Performance}
+
+\begin{itemize}
+    \item Sensibilité suffisante pour la plupart des applications
+    \item Temps de réponse rapide (< 1 ms)
+    \item Robustesse et fiabilité
+    \item Faible dérive dans le temps
+\end{itemize}
+
+\subsection{Impact Environnemental et Social}
+
+Le module capteur de son contribue positivement au développement durable:
+
+\subsubsection{Santé Publique}
+
+\begin{itemize}
+    \item Mesure et réduction de la pollution sonore
+    \item Protection des travailleurs en environnement bruyant
+    \item Assistance pour personnes à mobilité réduite
+\end{itemize}
+
+\subsubsection{Efficacité Énergétique}
+
+\begin{itemize}
+    \item Consommation ultra-faible
+    \item Activation vocale pour économie d'énergie
+    \item Compatible avec sources renouvelables
+\end{itemize}
+
+\subsubsection{Innovation}
+
+\begin{itemize}
+    \item Facilite l'IoT et les smart cities
+    \item Améliore la maintenance prédictive
+    \item Démocratise l'accès aux technologies acoustiques
+\end{itemize}
+
+\subsection{Perspectives d'Évolution}
+
+L'avenir des capteurs de son s'oriente vers:
+
+\begin{enumerate}
+    \item \textbf{Intelligence artificielle embarquée}: Classification et reconnaissance de patterns sonores en temps réel
+    \item \textbf{Réseaux de capteurs}: Déploiements massifs pour monitoring urbain et environnemental
+    \item \textbf{Miniaturisation}: Intégration dans wearables et devices ultra-compacts
+    \item \textbf{Ultra-basse consommation}: Fonctionnement sur batterie pour plusieurs années
+    \item \textbf{Multimodalité}: Fusion avec autres capteurs (vibration, température, gaz)
+\end{enumerate}
+
+\subsection{Recommandations}
+
+Pour maximiser l'utilisation de ces capteurs:
+
+\begin{itemize}
+    \item \textbf{Calibration}: Effectuer une calibration régulière pour mesures précises
+    \item \textbf{Filtrage}: Implémenter un filtrage logiciel pour réduire les faux positifs
+    \item \textbf{Protection}: Utiliser un boîtier adapté pour environnements hostiles
+    \item \textbf{Traitement}: Combiner avec algorithmes DSP pour applications avancées
+    \item \textbf{Documentation}: Maintenir une documentation des seuils et paramètres utilisés
+\end{itemize}
+
+\subsection{Conclusion Finale}
+
+Le module capteur de son représente une technologie mature, accessible et polyvalente qui constitue un élément fondamental de l'écosystème IoT et des systèmes embarqués. Son faible coût, sa simplicité d'utilisation et sa performance en font un outil incontournable pour les projets de détection acoustique, du prototype étudiant aux déploiements industriels.
+
+Au-delà de ses qualités techniques, ce capteur contribue significativement aux objectifs de développement durable en facilitant la mesure et la réduction de la pollution sonore, en améliorant l'efficacité énergétique des systèmes automatisés et en favorisant l'innovation dans les domaines de la santé, de la sécurité et de l'environnement.
+
+L'évolution vers des capteurs plus intelligents, plus économes en énergie et mieux connectés ouvre des perspectives prometteuses pour une intégration encore plus large dans notre quotidien, au service d'un monde plus sûr, plus efficace et plus durable.
+
+\vspace{1cm}
+
+\begin{center}
+    \textit{``L'écoute intelligente de notre environnement est la première étape\\vers sa compréhension et son amélioration.''}
+\end{center}
+
+\newpage
+
+\section*{Références}
+
+\begin{enumerate}
+    \item DATASHEET KY-037 Sound Detection Sensor Module
+    \item Texas Instruments, ``LM358/LM393 Operational Amplifier Datasheet''
+    \item Organisation Mondiale de la Santé (OMS), ``Environmental Noise Guidelines'', 2018
+    \item Nations Unies, ``Objectifs de Développement Durable - Agenda 2030''
+    \item IEEE Standard for Audio Engineering, IEEE 1680.1
+    \item Rossing, T. D., ``Springer Handbook of Acoustics'', 2nd Edition, 2014
+    \item Arduino Official Documentation, ``Analog Input/Output''
+    \item IEC 61672-1: Electroacoustics - Sound level meters
+    \item Ballou, G., ``Handbook for Sound Engineers'', 5th Edition, 2015
+    \item Kinsler, L. E., et al., ``Fundamentals of Acoustics'', 4th Edition, 1999
+\end{enumerate}
+
+\section*{Annexes}
+
+\subsection*{Annexe A: Schéma Électrique Complet}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[scale=0.8, transform shape]
+        % Microphone
+        \draw (0,0) circle (0.5cm) node {MIC};
+        \draw (0.5,0) -- (1.5,0);
+
+        % Condensateur
+        \draw (1.5,0.3) -- (1.5,-0.3);
+        \draw (1.7,0.3) -- (1.7,-0.3);
+        \draw (1.7,0) -- (2.5,0);
+
+        % Résistance
+        \draw (2.5,0) rectangle (3.5,0.5) node[midway] {R1};
+        \draw (3.5,0.25) -- (4,0.25);
+
+        % Op-Amp
+        \draw (4,0) -- (4,1) -- (6,0.5) -- (4,0);
+        \node at (4.8,0.5) {LM393};
+        \draw (6,0.5) -- (7,0.5) node[right] {A0};
+
+        % Comparateur
+        \draw (4,-1.5) -- (4,-0.5) -- (6,-1) -- (4,-1.5);
+        \draw (6,-1) -- (7,-1) node[right] {D0};
+
+        % Alimentation
+        \draw (5,1.5) node[above] {+5V} -- (5,0.8);
+        \draw (5,-2) node[below] {GND} -- (5,-1.3);
+    \end{tikzpicture}
+    \caption{Schéma électrique simplifié du module capteur de son}
+\end{figure}
+
+\subsection*{Annexe B: Table de Conversion dB}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|c|l|}
+        \hline
+        \textbf{Source sonore} & \textbf{SPL (dB)} & \textbf{Effet}       \\
+        \hline
+        Seuil d'audition       & 0                 & Limite de perception \\
+        Chuchotement           & 20-30             & Très calme           \\
+        Bibliothèque           & 40                & Calme                \\
+        Conversation normale   & 60                & Confortable          \\
+        Rue animée             & 70-80             & Bruyant              \\
+        Tondeuse à gazon       & 90                & Très bruyant         \\
+        Concert rock           & 110-120           & Douloureux           \\
+        Réacteur d'avion       & 140               & Seuil de douleur     \\
+        \hline
+    \end{tabular}
+    \caption{Niveaux de pression acoustique typiques}
+\end{table}
+
+\subsection*{Annexe C: Exemples d'Applications}
+
+\subsubsection*{Application 1: Détecteur de Bruit pour Bébé}
+Système de monitoring qui alerte les parents lorsque le bébé pleure, avec réglage de sensibilité.
+
+\subsubsection*{Application 2: Compteur de Passage}
+Détection de pas pour comptage de visiteurs dans un espace public.
+
+\subsubsection*{Application 3: Clap Switch}
+Interrupteur activé par claquement de mains pour contrôle d'éclairage.
+
+\subsubsection*{Application 4: Monitoring Machine}
+Surveillance de vibrations anormales de machines industrielles par analyse acoustique.
+
+\end{document}
